@@ -153,7 +153,7 @@ public class EndEffectorSubsystem extends SubsystemBase{
     }
 
 
-
+    @Override
     public void periodic(){
         SmartDashboard.putNumber("endEffector/frontVelocity", getFrontVelocity());
         SmartDashboard.putNumber("endEffector/verticalVelocity", getVerticalVelocity());
