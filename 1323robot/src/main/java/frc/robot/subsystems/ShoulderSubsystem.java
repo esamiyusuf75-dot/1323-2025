@@ -18,8 +18,8 @@ import frc.robot.Constants.CurrentLimits;
 import frc.robot.Constants.FeedForward;
 import frc.robot.Constants.Limits;
 import frc.robot.Constants.MeasureMents;
+import frc.robot.Constants.PID;
 import frc.robot.Constants.Setpoints;
-import frc.robot.Constants.ShoulderConstants;
 
 
 public class ShoulderSubsystem extends SubsystemBase{
@@ -31,23 +31,28 @@ public class ShoulderSubsystem extends SubsystemBase{
     
     private double degPerRotataion = 360.0/MeasureMents.ShoulderGearRatio;
 
-    private double targetAngle = ShoulderConstants.kminAngleDeg;
+    private double targetAngle = Limits.ShoulderMinDeg;
 
-    private boolean isRunning;
     public ShoulderSubsystem(){
         SparkMaxConfig leaderConfig = new SparkMaxConfig();
 
         leaderConfig.closedLoop.
-        p(0).
-        i(0).
-        d(0).
+        p(PID.P).
+        i(PID.I).
+        d(PID.D).
         outputRange(-1, 1);
 
         leaderConfig.closedLoop.feedForward.
-        kV(FeedForward.ShoulderkV).
-        kA(FeedForward.ShoulderkA).
-        kG(FeedForward.ShoulderkG).
-        kS(FeedForward.ShoulderkS);
+        kV(FeedForward.kV).
+        kA(FeedForward.kA).
+        kG(FeedForward.kG).
+        kS(FeedForward.kS);
+
+        leaderConfig.softLimit.
+        forwardSoftLimit(Limits.ShoulderMaxDeg).
+        reverseSoftLimit(Limits.ShoulderMinDeg).
+        forwardSoftLimitEnabled(true).
+        reverseSoftLimitEnabled(true);
 
         leaderConfig.encoder.positionConversionFactor(degPerRotataion).
         velocityConversionFactor(degPerRotataion/60);
@@ -59,6 +64,25 @@ public class ShoulderSubsystem extends SubsystemBase{
         leader.configure(leaderConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         SparkMaxConfig followerConfig = new SparkMaxConfig();
+
+        
+        followerConfig.closedLoop.
+        p(PID.P).
+        i(PID.I).
+        d(PID.D).
+        outputRange(-1, 1);
+
+        followerConfig.closedLoop.feedForward.
+        kV(FeedForward.kV).
+        kA(FeedForward.kA).
+        kG(FeedForward.kG).
+        kS(FeedForward.kS);
+
+        followerConfig.softLimit.
+        forwardSoftLimit(Limits.ShoulderMaxDeg).
+        reverseSoftLimit(Limits.ShoulderMinDeg).
+        forwardSoftLimitEnabled(true).
+        reverseSoftLimitEnabled(true);
 
         followerConfig.idleMode(IdleMode.kBrake);
         followerConfig.smartCurrentLimit(40);
@@ -79,7 +103,7 @@ public class ShoulderSubsystem extends SubsystemBase{
 
     public void resetToZero(){
         leaderEncoder.setPosition(0);
-        targetAngle = ShoulderConstants.kminAngleDeg;
+        targetAngle = Limits.ShoulderMinDeg;
     }
 
     public void setAngle(double angleDeg){
@@ -99,18 +123,20 @@ public class ShoulderSubsystem extends SubsystemBase{
         setAngle(Setpoints.ShoulderScoreDeg);
     }
 
+    public void stop(){
+        leader.stopMotor();
+    }
+
     public boolean isRunning(){
-        if(Math.abs(getVelocity())>0.5){
-            isRunning = true;
-        }else{
-            isRunning = false;
-        }
-        return isRunning;
+        return Math.abs(getVelocity())>0.5;
     }
 
     public void periodic(){
         SmartDashboard.putNumber("shoulder/angleDeg", getAngleDeg());
         SmartDashboard.putNumber("shoulder/velocity", getVelocity());
+
+        SmartDashboard.putNumber("shoulder/targetAngle", targetAngle);
+
         SmartDashboard.putBoolean("shoulder/isRunning", isRunning());
     }
 }

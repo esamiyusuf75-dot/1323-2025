@@ -16,9 +16,8 @@ import frc.robot.Constants.CurrentLimits;
 import frc.robot.Constants.FeedForward;
 import frc.robot.Constants.Limits;
 import frc.robot.Constants.MeasureMents;
+import frc.robot.Constants.PID;
 import frc.robot.Constants.Setpoints;
-import frc.robot.Constants.elevatorConstants;
-
 public class ElevatorSubsystem extends SubsystemBase{
 
   private final SparkMax elevatorMotor = new SparkMax(CanIDS.ElevatorMotor, MotorType.kBrushless);
@@ -30,23 +29,22 @@ public class ElevatorSubsystem extends SubsystemBase{
   private static final double spoolCircumference = Math.PI * MeasureMents.ElevatorSpoolDiameterMeters;
   private static final double metersPerMotorRotation = (spoolCircumference / MeasureMents.ElevatorGearRatio)*MeasureMents.ElevatorStageMultipier;
 
-  private boolean isRunning = false;
   private int state = 0;
 
   public ElevatorSubsystem(){
     SparkMaxConfig elevatorConfig = new SparkMaxConfig();
 
     elevatorConfig.closedLoop.
-    p(0).
-    i(0).
-    d(0).
+    p(PID.P).
+    i(PID.I).
+    d(PID.D).
     outputRange(-1, 1);
 
     elevatorConfig.closedLoop.feedForward.
-    kA(FeedForward.ElevatorkA).
-    kV(FeedForward.ElevatorkV).
-    kG(FeedForward.ElevatorkG).
-    kS(FeedForward.ElevatorkS);
+    kA(FeedForward.kA).
+    kV(FeedForward.kV).
+    kG(FeedForward.kG).
+    kS(FeedForward.kS);
 
     elevatorConfig.softLimit.
     forwardSoftLimit(Limits.ElevatorMaxMeters).
@@ -87,7 +85,7 @@ public class ElevatorSubsystem extends SubsystemBase{
   }
 
   public void goToBottom(){
-    elevatorPID.setSetpoint(elevatorConstants.kbottom, ControlType.kPosition);
+    elevatorPID.setSetpoint(Setpoints.ElevatorBottomMeters, ControlType.kPosition);
     state = 0;
   }
 
@@ -135,20 +133,21 @@ public class ElevatorSubsystem extends SubsystemBase{
     }
   }
 
+  public void stop(){
+    elevatorMotor.stopMotor();
+  }
+
   public boolean isRunning() {
-    if(Math.abs(elevatorEncoder.getVelocity()) > 0.5){
-      isRunning = true;
-    }else{
-      isRunning = false;
-    }
-    return isRunning;
+    return Math.abs(getVelocity())>0.5;
   }
   
   @Override
   public void periodic(){
     SmartDashboard.putNumber("elevator/position", getPosition());
     SmartDashboard.putNumber("elevator/velocity", getVelocity());
+
     SmartDashboard.putNumber("elevator/state", getState());
+
     SmartDashboard.putBoolean("elevator/isRunning", isRunning());
   }
 }
