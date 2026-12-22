@@ -131,6 +131,7 @@ public class ShoulderSubsystem extends SubsystemBase{
         return Math.abs(getVelocity())>0.5;
     }
 
+    @Override
     public void periodic(){
         SmartDashboard.putNumber("shoulder/angleDeg", getAngleDeg());
         SmartDashboard.putNumber("shoulder/velocity", getVelocity());
