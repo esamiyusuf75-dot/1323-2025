@@ -152,6 +152,7 @@ public class endEffectorYokeSubsystem extends SubsystemBase{
         rightMotor.stopMotor();
     }
 
+    @Override
     public void periodic(){
         SmartDashboard.putNumber("Yoke/leftPosition",getLeftPosition());
         SmartDashboard.putNumber("Yoke/rightPosition",getRightPosition());
