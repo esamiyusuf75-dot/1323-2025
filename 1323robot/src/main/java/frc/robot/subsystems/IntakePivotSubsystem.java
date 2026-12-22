@@ -150,6 +150,8 @@ public class IntakePivotSubsystem extends SubsystemBase{
     public boolean isCoralRunning(){
         return Math.abs(getCoralPivotVelocity())>0.5;
     }
+
+    @Override
     public void periodic(){
         SmartDashboard.putNumber("IntakePivot/algeaPivotPosition", getAlgeaPivotPosition());
         SmartDashboard.putNumber("IntakePivot/coralPivorPosition", getCoralPivotPosition());
