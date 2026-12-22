@@ -142,6 +142,8 @@ public class IntakeRollersSubsystem extends SubsystemBase{
     public boolean coralRollerHasGamePieceByCurrent(Double thresholdAmps) {
         return coralRoller.getOutputCurrent() >= thresholdAmps;
     }
+
+    @Override
     public void periodic(){
         SmartDashboard.putNumber("IntakeRollers/algeaRollerVelocity", getAlgeaRollerVelocity());
         SmartDashboard.putNumber("IntakeRollers/coralRollerVelocity", getCoralRollerVelocity());
